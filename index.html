@@ -240,6 +240,7 @@ html[data-theme="maltese"] .pc-name,html[data-theme="maltese"] .pagehead h2{font
 .sharefall{margin-top:8px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--paper2);font-size:11px;color:var(--ink2)}
 .sharefall span{display:block;margin-bottom:6px}
 .sharefall input{width:100%;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);font-size:12px;color:var(--ink);outline:none}
+.shareurl{margin:0;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);font-family:var(--mono);font-size:11.5px;line-height:1.5;color:var(--ink);word-break:break-all;-webkit-user-select:text;user-select:text;cursor:text}
 .card-wrap{margin-top:12px;animation:unfold .3s ease both}
 @keyframes unfold{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .pc{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow)}
@@ -780,7 +781,7 @@ var state = {
   confirmDel: null,
   justAdded: null,
   justActed: null,
-  shareFail: null
+  shareOpen: false
 };
 
 /* =========================================================
@@ -980,7 +981,7 @@ function shareHtml(pet){
         '<span class="ico">' + ICON.link + '</span>' +
         '<span class="tt"><b>이 추모관 링크 복사</b><small>' + esc(pet.name) + ' 추모관 주소를 카톡으로 보내 보세요</small></span>' +
       '</button>' +
-      (state.shareFail ? '<div class="sharefall"><span>아래 주소를 길게 눌러 복사해 주세요.</span><input type="text" readonly value="' + esc(state.shareFail) + '" data-share-url></div>' : '') +
+      (state.shareOpen ? '<div class="sharefall"><span>' + esc(pet.name) + ' 추모관 주소 · 길게 눌러 복사해 주세요</span><p class="shareurl" data-share-url>' + esc(shareUrlOf(pet)) + '</p></div>' : '') +
     '</div>';
 }
 function footerHtml(){
@@ -1211,7 +1212,7 @@ var actions = {
     state.justAdded = null;
     state.cardOpen = false;
     state.infoOpen = false;
-    state.shareFail = null;
+    state.shareOpen = false;
     syncUrl(activePet());
     render();
     pulseSwap();
@@ -1220,15 +1221,13 @@ var actions = {
   copyLink: function(){
     var pet = activePet();
     var url = shareUrlOf(pet);
+    state.shareOpen = true;
+    render();
     var success = function(){
-      state.shareFail = null;
-      render();
       toast('‘' + pet.name + '’ 추모관 링크를 복사했어요. 카톡에 붙여 보내 보세요.');
     };
     var fail = function(){
-      state.shareFail = url;
-      render();
-      toast('링크를 아래 입력칸에서 길게 눌러 복사해 주세요.');
+      toast('주소를 길게 눌러 복사한 뒤 카톡에 붙여 보내 보세요.');
     };
     try{
       if(navigator.clipboard && navigator.clipboard.writeText){
@@ -1420,12 +1419,6 @@ function bindEvents(){
   });
   document.addEventListener('input', onInput);
   document.addEventListener('change', onChange);
-  document.addEventListener('focusin', function(e){
-    var t = e.target;
-    if(t && t.getAttribute && t.getAttribute('data-share-url') !== null && t.select){
-      try{ t.select(); }catch(err){}
-    }
-  });
 }
 
 /* =========================================================
