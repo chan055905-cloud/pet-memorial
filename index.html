@@ -1229,6 +1229,9 @@ var actions = {
     var fail = function(){
       toast('주소를 길게 눌러 복사한 뒤 카톡에 붙여 보내 보세요.');
     };
+    var httpPage = false;
+    try{ httpPage = /^https?:$/.test(location.protocol); }catch(e){}
+    if(!httpPage){ fail(); return; }
     try{
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(url).then(success, function(){ if(legacyCopy(url)) success(); else fail(); });
@@ -1433,7 +1436,7 @@ function boot(){
   var savedActive = qPet || lsGet('pm.activePet', 'geumdoli'), found = false;
   for(i = 0; i < state.pets.length; i++) if(state.pets[i].id === savedActive) found = true;
   state.activeId = found ? savedActive : (state.pets[1] ? state.pets[1].id : state.pets[0].id);
-  if(qPet){ lsSet('pm.activePet', qPet); syncUrl(activePet()); }
+  if(qPet){ lsSet('pm.activePet', qPet); state.tab = 'home'; ss.set('pm.tab', 'home'); syncUrl(activePet()); }
   state.regPhoto = regDraft().photo || null;
   var bd = byId('brandDate'); if(bd) bd.textContent = fmtDot(todayISO());
   render();
